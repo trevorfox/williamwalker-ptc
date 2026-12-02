@@ -21,6 +21,7 @@
        - image: field-trips/coast.jpg
          caption: Tidepooling at the coast
      donate_url: https://…               (optional override of the site default)
+     sponsors_season: 2026–27            (optional; shown in the sponsors heading)
      sponsors:                           (optional; logo grid — see scripts/lib/sponsors.mjs)
        - name: Fine Counsel
          tier: Hero
@@ -161,7 +162,7 @@ function detailPage(p, entries) {
     + '        <div class="prose">\n' + renderMd(p.body, SITE) + '\n        </div>\n'
     + '      </div>\n    </section>\n'
     + '\n' + galleryHtml(p)
-    + (p.sponsors.length ? '\n' + sponsorsHtml(p.slug, p.sponsors) : '')
+    + (p.sponsors.length ? '\n' + sponsorsHtml(p.slug, p.sponsors, p.sponsors_season ? 'Our ' + p.sponsors_season + ' sponsors.' : undefined) : '')
     + '\n' + impactHtml(p)
     + '\n' + moreHtml(p, entries)
     + '  </main>\n\n'

@@ -7,6 +7,7 @@ donate_url: https://www.zeffy.com/en-US/peer-to-peer/walkerthon--2026
 hero_image: walkerthon/hero.jpg
 order: 10
 review_note: story + amounts drafted by Claude — confirm details and dollar figures with the PTC board/treasurer
+sponsors_season: 2026–27
 sponsors:
   - name: Camila's Mexican Food
     tier: Champion

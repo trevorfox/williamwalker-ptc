@@ -4,6 +4,7 @@
 
    The list lives in one place: the program's frontmatter.
 
+     sponsors_season: 2026–27  (optional; goes in the heading: "Our 2026–27 … sponsors.")
      sponsors:
        - name: Fine Counsel
          tier: Hero
@@ -38,7 +39,7 @@ export function checkSponsors(list, f, fail) {
   return list;
 }
 
-// { title, sponsors } for a program, read from content/programs/<slug>.md.
+// { title, season, sponsors } for a program, read from content/programs/<slug>.md.
 // For embedding on another page or post, so own_page_only sponsors are dropped.
 export function loadProgramSponsors(slug, rel, fail) {
   const file = join(CONTENT, slug + '.md');
@@ -47,7 +48,7 @@ export function loadProgramSponsors(slug, rel, fail) {
   const sponsors = checkSponsors(d.sponsors, slug + '.md', fail)
     .filter(function (s) { return !s.own_page_only; });
   if (!sponsors.length) fail(rel + ': sponsors program "' + slug + '" lists no sponsors');
-  return { title: d.title, sponsors: sponsors };
+  return { title: d.title, season: typeof d.sponsors_season === 'string' ? d.sponsors_season : '', sponsors: sponsors };
 }
 
 function logoFor(slug, s) {

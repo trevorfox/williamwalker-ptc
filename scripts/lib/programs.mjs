@@ -38,6 +38,7 @@ export function loadPrograms(fail) {
       hero_image: d.hero_image || '', gallery: Array.isArray(d.gallery) ? d.gallery : [],
       donate_url: d.donate_url || DEFAULT_DONATE,
       sponsors: checkSponsors(d.sponsors, f, fail),
+      sponsors_season: typeof d.sponsors_season === 'string' ? d.sponsors_season : '',
       body: parsed.body,
     };
   });
