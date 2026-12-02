@@ -22,8 +22,9 @@
      amount: 200                            (required; dollars requested)
      submitted_by: Name                     (required)
      summary: one or two sentences          (required; the slide text)
-     role: Teacher | Staff | Parent …       (optional)
-     for: Mr. Dizon's class                 (optional; when filed on someone's behalf)
+     role: Teacher | Staff | Parent …       (optional; the primary contact's role)
+     for: Mr. Dizon                         (optional; primary contact, when someone
+                                             else filed it. Gets the role, not submitter)
      area: Grade 3                          (optional; subject/area/grade)
      submitted: 2026-11-06                  (optional; shown as "Nov 6")
      timetable: When funding is needed      (optional)
@@ -31,6 +32,9 @@
      awarded: 150                           (optional; dollars awarded)
      image: 2026-fall/sink.jpg              (optional; relative to assets/grants/)
      image_alt: A portable sink…            (required when image is set)
+     image_credit: X, CC BY 2.0             (optional; needed for CC-licensed photos.
+                                             Listed once at the page bottom, not on slides)
+     image_credit_url: https://…            (optional; the source/license page)
 
    Body = the full application in markdown, behind "Read the full
    application". Contact emails and phone numbers stay in the form sheet and
@@ -78,7 +82,7 @@ function loadRound(dir) {
     if (str(d.awarded) && typeof d.awarded !== 'number') fail(name + ': "awarded" must be a number of dollars');
     const image = str(d.image);
     if (image && !str(d.image_alt)) fail(name + ': "image" needs "image_alt"');
-    if (/@|\(\d{3}\)\s*\d{3}-\d{4}/.test(parsed.body + JSON.stringify(d))) {
+    if (/[\w.+-]+@[\w-]+\.[a-z]{2,}|\(?\d{3}\)?[\s.-]*\d{3}-\d{4}/i.test(parsed.body + JSON.stringify(d))) {
       fail(name + ': looks like it contains an email address or phone number; keep contact details out of the site');
     }
     let hasImage = false;
@@ -93,6 +97,7 @@ function loadRound(dir) {
       timetable: str(d.timetable), status: str(d.status) || str(r.status),
       awarded: typeof d.awarded === 'number' ? d.awarded : null,
       image: hasImage ? '/assets/grants/' + image : '', image_alt: str(d.image_alt),
+      image_credit: str(d.image_credit), image_credit_url: str(d.image_credit_url),
       body: parsed.body,
     };
   });
@@ -118,13 +123,18 @@ function fact(label, value) {
 }
 
 function slideHtml(app, i, total) {
-  const by = app.submitted_by + (app.role ? ' (' + app.role + ')' : '');
+  // The form's Role answer describes the primary contact: the person the
+  // project is for when someone else filed it, otherwise the submitter.
+  const by = app.submitted_by + (app.role && !app.for ? ' (' + app.role + ')' : '');
+  const forWho = app.for ? app.for + (app.role ? ' (' + app.role + ')' : '') : '';
   const amount = app.awarded !== null
     ? '<p class="grant__amount">' + money(app.awarded) + ' <span>awarded of ' + money(app.amount) + ' requested</span></p>'
     : '<p class="grant__amount">' + money(app.amount) + ' <span>requested</span></p>';
   return '      <section class="grant-slide' + (app.image ? ' grant-slide--image' : '') + '" id="' + esc(app.slug) + '" data-slide aria-labelledby="' + esc(app.slug) + '-title">\n'
     + '        <div class="grant">\n'
-    + (app.image ? '          <figure class="grant__media"><img src="' + esc(app.image) + '" alt="' + esc(app.image_alt) + '" loading="lazy" /></figure>\n' : '')
+    + (app.image
+      ? '          <figure class="grant__media"><img src="' + esc(app.image) + '" alt="' + esc(app.image_alt) + '" loading="lazy" /></figure>\n'
+      : '')
     + '          <div class="grant__body">\n'
     + '          <p class="grant__eyebrow"><span>Application ' + (i + 1) + ' of ' + total + '</span>'
     + (app.area ? '<span aria-hidden="true">·</span><span>' + esc(app.area) + '</span>' : '') + statusPill(app) + '</p>\n'
@@ -133,7 +143,7 @@ function slideHtml(app, i, total) {
     + '          <p class="grant__summary">' + esc(app.summary) + '</p>\n'
     + '          <dl class="grant__facts">\n'
     + fact('Submitted by', by)
-    + fact('For', app.for)
+    + fact('For', forWho)
     + fact('Needed', app.timetable)
     + fact('Submitted', app.submitted ? shortDate(app.submitted) : '')
     + '          </dl>\n'
@@ -181,6 +191,19 @@ function overviewHtml(round) {
     + '      </section>\n';
 }
 
+// CC-licensed photos need attribution; it lives here, off the slides.
+function creditsHtml(round) {
+  const credited = round.apps.filter(function (a) { return a.image && a.image_credit; });
+  if (!credited.length) return '';
+  return '    <p class="grant-credits wrap">Example photos: '
+    + credited.map(function (a) {
+      const c = esc(a.title) + ', ' + (a.image_credit_url
+        ? '<a href="' + esc(a.image_credit_url) + '" target="_blank" rel="noopener">' + esc(a.image_credit) + '</a>'
+        : esc(a.image_credit));
+      return c;
+    }).join('; ') + '.</p>\n';
+}
+
 function page(round) {
   return head({
     title: round.title + ' — ' + config.org.name,
@@ -198,6 +221,7 @@ function page(round) {
     + '        <button type="button" data-exit tabindex="-1">Exit</button>\n'
     + '      </div>\n'
     + '    </div>\n'
+    + creditsHtml(round)
     + '  </main>\n\n'
     + footer({ scripts: ['/grants.js'] });
 }

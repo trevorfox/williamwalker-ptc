@@ -1164,8 +1164,10 @@ html.hc .post-filters .tag-chip.is-active { background: #003a8c; color: #fff; }
   padding: clamp(1.25rem, 4vw, 2.75rem);
 }
 .grant-slide--image .grant { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.25rem, 3vw, 2.5rem); align-items: start; }
-.grant__media { margin: 0; border-radius: var(--radius-sm); overflow: hidden; background: var(--blue-tint); aspect-ratio: 4 / 3; }
-.grant__media img { width: 100%; height: 100%; object-fit: cover; }
+.grant__media { margin: 0; }
+.grant__media img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); background: var(--blue-tint); }
+.grant-credits { font-size: 0.78rem; color: var(--ink-soft); padding-block: 1rem 2rem; margin: 0 auto; }
+.grant-credits a { color: inherit; }
 
 .grant__eyebrow {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.35em 0.6em;
@@ -1224,7 +1226,7 @@ html.hc .post-filters .tag-chip.is-active { background: #003a8c; color: #fff; }
 
 @media (max-width: 760px) {
   .grant-slide--image .grant { grid-template-columns: 1fr; }
-  .grant__media { aspect-ratio: 16 / 9; }
+  .grant__media img { aspect-ratio: 16 / 9; }
   .grant-overview__hint { display: none; } /* no keyboard on a phone */
 }
 
@@ -1253,7 +1255,7 @@ html.presenting .grant-toc a { padding: 0.5em 0.2em; }
 html.presenting .grant-stat__n { font-size: 2.2em; }
 html.presenting .grant-overview__actions { display: none; }
 html.presenting .grant-slide--image .grant { align-items: center; }
-html.presenting .grant__media { aspect-ratio: 4 / 3; max-height: 70vh; }
+html.presenting .grant__media img { max-height: 62vh; }
 html.presenting .grant__full[open] .prose { max-height: 45vh; overflow-y: auto; padding-right: 0.5em; }
 html.presenting .grant-deck__bar {
   display: flex; gap: 0.8rem; align-items: center;
@@ -1266,7 +1268,7 @@ html.presenting .grant-deck__bar button {
 }
 @media (orientation: portrait) {
   html.presenting .grant-slide--image .grant { grid-template-columns: 1fr; }
-  html.presenting .grant__media { aspect-ratio: 16 / 9; max-height: 30vh; }
+  html.presenting .grant__media img { aspect-ratio: 16 / 9; max-height: 30vh; }
 }
 @media (prefers-reduced-motion: reduce) { html.presenting .grant-deck { scroll-behavior: auto; } }
 

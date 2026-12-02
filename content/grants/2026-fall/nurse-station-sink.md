@@ -7,8 +7,8 @@ area: ISC classrooms, classroom nursing support
 submitted: 2026-11-17
 timetable: As soon as possible.
 summary: A portable sink for the nursing station next to the ISC classrooms. Nurses could wash up right after medical care instead of leaving with students to find a sink, which keeps medically fragile students healthier and in class longer.
-image:
-image_alt:
+image: 2026-fall/nurse-station-sink.jpg
+image_alt: A freestanding stainless steel hand sink with a faucet and paper towel dispenser
 ---
 ## Who benefits, and how
 
