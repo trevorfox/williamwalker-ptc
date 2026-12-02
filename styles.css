@@ -1145,3 +1145,134 @@ html.hc .post-filters .tag-chip.is-active { background: #003a8c; color: #fff; }
   margin: 0 0 0.9rem; font-weight: 700; color: var(--blue-deep); line-height: 1.9;
 }
 .match-note { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
+
+/* =========================================================================
+   Grant round pages (/grants/<round>) — see scripts/build-grants.mjs.
+   Each application is a "slide": a card in the normal scrolling page, and
+   one fullscreen screen in Present mode (html.presenting, set by grants.js).
+   Sizes inside a slide are in em, so Present mode scales everything by
+   changing one font-size. Light background throughout: projectors wash out
+   dark and saturated fills.
+   ========================================================================= */
+.grant-deck { background: var(--slate-tint); padding-block: clamp(1rem, 3vw, 2.5rem); }
+.grant-slide { padding: clamp(0.6rem, 2vw, 1.2rem) clamp(0.75rem, 3vw, 2.5rem); scroll-margin-top: 200px; }
+
+.grant, .grant-overview {
+  max-width: var(--maxw); margin-inline: auto;
+  background: var(--white); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: clamp(1.25rem, 4vw, 2.75rem);
+}
+.grant-slide--image .grant { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.25rem, 3vw, 2.5rem); align-items: start; }
+.grant__media { margin: 0; border-radius: var(--radius-sm); overflow: hidden; background: var(--blue-tint); aspect-ratio: 4 / 3; }
+.grant__media img { width: 100%; height: 100%; object-fit: cover; }
+
+.grant__eyebrow {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.35em 0.6em;
+  font-size: 0.8em; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--blue-deep); margin: 0 0 0.9em;
+}
+.grant-status {
+  letter-spacing: 0.04em; font-weight: 700; font-size: 0.95em;
+  padding: 0.2em 0.7em; border-radius: 999px;
+  background: var(--slate-tint); color: var(--ink-soft); border: 1px solid var(--line);
+}
+.grant-status--funded, .grant-status--partially-funded { background: var(--green-tint); color: var(--green-dark); border-color: #bfe5cf; }
+
+.grant__title { font-size: clamp(1.6rem, 4.2vw, 2.6rem); color: var(--blue-dark); font-weight: 900; }
+.grant__amount { font-size: clamp(1.9rem, 5vw, 3rem); font-weight: 900; color: var(--green-deep); line-height: 1; margin: 0.35em 0 0.5em; }
+.grant__amount span { font-size: 0.38em; font-weight: 700; color: var(--ink-soft); letter-spacing: 0.02em; }
+.grant__summary { font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.5; max-width: 60ch; margin: 0 0 1.2em; }
+
+.grant__facts {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(13em, 1fr)); gap: 0.8em 1.6em;
+  margin: 0 0 1.2em; padding: 1em 0 0; border-top: 1px solid var(--line);
+}
+.grant__facts dt { font-size: 0.75em; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+.grant__facts dd { margin: 0.15em 0 0; font-weight: 600; }
+
+.grant__full { border-top: 1px solid var(--line); padding-top: 0.9em; }
+.grant__full summary {
+  cursor: pointer; font-weight: 800; color: var(--blue-deep); list-style: none;
+  display: inline-flex; align-items: center; gap: 0.5em; padding: 0.3em 0;
+}
+.grant__full summary::-webkit-details-marker { display: none; }
+.grant__full summary::before { content: "+"; display: inline-grid; place-items: center; width: 1.4em; height: 1.4em; border-radius: 50%; background: var(--blue-tint); }
+.grant__full[open] summary::before { content: "\2212"; }
+.grant__full .prose { margin-top: 0.8em; }
+.grant__full .prose h2 { font-size: 1.15em; margin: 1.2em 0 0.5em; }
+.grant__full .prose h2:first-child { margin-top: 0.4em; }
+
+/* overview / title slide */
+.grant-overview__title { font-size: clamp(2rem, 5.5vw, 3.4rem); font-weight: 900; color: var(--blue-dark); }
+.grant-overview__lede { font-size: clamp(1.05rem, 2vw, 1.25rem); color: var(--ink-soft); margin: 0.8em 0 1.4em; max-width: 60ch; }
+.grant-stats { display: flex; flex-wrap: wrap; gap: 0.8em; margin-bottom: 1.2em; }
+.grant-stat { flex: 1 1 9em; background: var(--blue-tint); border-radius: var(--radius-sm); padding: 0.8em 1em; }
+.grant-stat__n { display: block; font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 900; color: var(--blue-dark); line-height: 1.1; }
+.grant-stat__label { font-size: 0.85em; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.08em; }
+.grant-overview__decision { font-weight: 600; color: var(--green-dark); }
+.grant-toc { list-style: none; counter-reset: toc; padding: 0; margin: 1.2em 0; border-top: 1px solid var(--line); }
+.grant-toc li { counter-increment: toc; border-bottom: 1px solid var(--line); }
+.grant-toc a { display: flex; gap: 1em; align-items: baseline; padding: 0.7em 0.2em; text-decoration: none; color: var(--ink); font-weight: 700; }
+.grant-toc a::before { content: counter(toc); color: var(--blue); font-weight: 900; min-width: 1.2em; }
+.grant-toc a:hover .grant-toc__title { color: var(--blue-deep); text-decoration: underline; }
+.grant-toc__title { flex: 1; }
+.grant-toc__amount { color: var(--green-deep); font-weight: 800; font-variant-numeric: tabular-nums; }
+.grant-overview__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em 1.2em; }
+.grant-overview__hint { font-size: 0.88em; color: var(--ink-soft); }
+.grant-deck__bar { display: none; }
+
+@media (max-width: 760px) {
+  .grant-slide--image .grant { grid-template-columns: 1fr; }
+  .grant__media { aspect-ratio: 16 / 9; }
+  .grant-overview__hint { display: none; } /* no keyboard on a phone */
+}
+
+/* ---------- Present mode ---------- */
+html.presenting { overflow: hidden; }
+html.presenting .grant-deck {
+  position: fixed; inset: 0; z-index: 2000; padding: 0;
+  overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain;
+  background: var(--slate-tint);
+  /* One knob scales every em inside the slides to the screen. */
+  font-size: clamp(14px, 0.65vw + 0.85vh, 30px);
+}
+html.presenting .grant-slide {
+  min-height: 100vh; min-height: 100dvh; scroll-snap-align: start;
+  display: flex; align-items: center; padding: 3vh 4vw 6vh;
+}
+html.presenting .grant, html.presenting .grant-overview { width: 100%; max-width: 1600px; box-shadow: none; }
+html.presenting .grant__title { font-size: 2.4em; }
+html.presenting .grant__amount { font-size: 2.6em; }
+html.presenting .grant__summary { font-size: 1.35em; max-width: 48ch; }
+html.presenting .grant-overview__title { font-size: 2.8em; }
+html.presenting .grant-overview__lede { font-size: 1.1em; margin-bottom: 1em; }
+html.presenting .grant-stat { padding: 0.6em 1em; }
+html.presenting .grant-toc { margin: 0.8em 0 0; }
+html.presenting .grant-toc a { padding: 0.5em 0.2em; }
+html.presenting .grant-stat__n { font-size: 2.2em; }
+html.presenting .grant-overview__actions { display: none; }
+html.presenting .grant-slide--image .grant { align-items: center; }
+html.presenting .grant__media { aspect-ratio: 4 / 3; max-height: 70vh; }
+html.presenting .grant__full[open] .prose { max-height: 45vh; overflow-y: auto; padding-right: 0.5em; }
+html.presenting .grant-deck__bar {
+  display: flex; gap: 0.8rem; align-items: center;
+  position: fixed; right: 1.2rem; bottom: 1rem; z-index: 2001;
+  font-size: 0.95rem; font-weight: 700; color: var(--ink-soft);
+}
+html.presenting .grant-deck__bar button {
+  font: inherit; color: var(--blue-deep); background: var(--white);
+  border: 1px solid var(--line); border-radius: 8px; padding: 0.3rem 0.8rem; cursor: pointer;
+}
+@media (orientation: portrait) {
+  html.presenting .grant-slide--image .grant { grid-template-columns: 1fr; }
+  html.presenting .grant__media { aspect-ratio: 16 / 9; max-height: 30vh; }
+}
+@media (prefers-reduced-motion: reduce) { html.presenting .grant-deck { scroll-behavior: auto; } }
+
+@media print {
+  .grant-deck { background: none; padding: 0; }
+  .grant-slide { break-inside: avoid; padding: 0 0 1rem; }
+  .grant, .grant-overview { box-shadow: none; }
+  .grant-overview__actions, .grant-deck__bar { display: none; }
+}

@@ -1,0 +1,214 @@
+#!/usr/bin/env node
+/* =========================================================================
+   Build /grants/<round> pages from content/grants/<round>/*.md.
+
+   Usage:  node scripts/build-grants.mjs
+
+   One folder per grant round (e.g. content/grants/2026-fall/). Each round
+   page shows every application as one self-contained "slide": readable as a
+   stack of cards on a phone, and steppable one at a time in Present mode
+   (fullscreen, arrow keys or a clicker) on a projector. See grants.js.
+
+   _round.md frontmatter:
+     title: Fall 2026 Grant Applications   (required)
+     blurb: one-liner                       (required; lede + meta description)
+     budget: 6000                           (optional; shown beside the total)
+     status: Under review                   (optional; default for every app)
+     decision: Awards will be announced…    (optional; line under the totals)
+     noindex: true                          (optional; keep out of search)
+
+   <slug>.md frontmatter, one per application:
+     title: Bluetooth keyboards             (required)
+     amount: 200                            (required; dollars requested)
+     submitted_by: Name                     (required)
+     summary: one or two sentences          (required; the slide text)
+     role: Teacher | Staff | Parent …       (optional)
+     for: Mr. Dizon's class                 (optional; when filed on someone's behalf)
+     area: Grade 3                          (optional; subject/area/grade)
+     submitted: 2026-11-06                  (optional; shown as "Nov 6")
+     timetable: When funding is needed      (optional)
+     status: Funded                         (optional; overrides the round's)
+     awarded: 150                           (optional; dollars awarded)
+     image: 2026-fall/sink.jpg              (optional; relative to assets/grants/)
+     image_alt: A portable sink…            (required when image is set)
+
+   Body = the full application in markdown, behind "Read the full
+   application". Contact emails and phone numbers stay in the form sheet and
+   never go in these files.
+   ========================================================================= */
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, statSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { esc, renderMd, parseFrontmatter } from './lib/md.mjs';
+import { head, topbar, footer } from './lib/chrome.mjs';
+import config from '../site.config.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const CONTENT = process.env.GRANTS_CONTENT_DIR || join(ROOT, 'content', 'grants');
+const OUT = process.env.GRANTS_OUT_DIR || join(ROOT, 'grants');
+const ASSETS = join(ROOT, 'assets', 'grants');
+const SITE = config.site.origin;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function fail(msg) { console.error('build-grants: ' + msg); process.exit(1); }
+
+// An empty "key:" parses as an empty list; treat that as "not set".
+function str(v) { return v === undefined || Array.isArray(v) ? '' : String(v); }
+function money(n) { return '$' + Number(n).toLocaleString('en-US'); }
+function shortDate(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  return m ? MONTHS[Number(m[2]) - 1] + ' ' + Number(m[3]) : iso;
+}
+
+/* ---------- load ---------- */
+function loadRound(dir) {
+  const slug = dir;
+  const path = join(CONTENT, dir);
+  const roundFile = join(path, '_round.md');
+  if (!existsSync(roundFile)) fail(dir + ': missing _round.md');
+  const r = parseFrontmatter(readFileSync(roundFile, 'utf8'), dir + '/_round.md', fail).data;
+  ['title', 'blurb'].forEach(function (k) { if (!str(r[k])) fail(dir + '/_round.md: missing "' + k + '"'); });
+
+  const apps = readdirSync(path).filter(function (f) { return f.endsWith('.md') && f !== '_round.md'; }).map(function (f) {
+    const name = dir + '/' + f;
+    const parsed = parseFrontmatter(readFileSync(join(path, f), 'utf8'), name, fail);
+    const d = parsed.data;
+    ['title', 'submitted_by', 'summary'].forEach(function (k) { if (!str(d[k])) fail(name + ': missing "' + k + '"'); });
+    if (typeof d.amount !== 'number') fail(name + ': "amount" must be a number of dollars');
+    if (str(d.awarded) && typeof d.awarded !== 'number') fail(name + ': "awarded" must be a number of dollars');
+    const image = str(d.image);
+    if (image && !str(d.image_alt)) fail(name + ': "image" needs "image_alt"');
+    if (/@|\(\d{3}\)\s*\d{3}-\d{4}/.test(parsed.body + JSON.stringify(d))) {
+      fail(name + ': looks like it contains an email address or phone number; keep contact details out of the site');
+    }
+    let hasImage = false;
+    if (image) {
+      hasImage = existsSync(join(ASSETS, image));
+      if (!hasImage) console.warn('build-grants: ' + name + ': image missing, skipped: ' + image);
+    }
+    return {
+      slug: f.replace(/\.md$/, ''),
+      title: d.title, amount: d.amount, submitted_by: d.submitted_by, summary: d.summary,
+      role: str(d.role), for: str(d.for), area: str(d.area), submitted: str(d.submitted),
+      timetable: str(d.timetable), status: str(d.status) || str(r.status),
+      awarded: typeof d.awarded === 'number' ? d.awarded : null,
+      image: hasImage ? '/assets/grants/' + image : '', image_alt: str(d.image_alt),
+      body: parsed.body,
+    };
+  });
+  if (!apps.length) fail(dir + ': no applications');
+  apps.sort(function (a, b) { return a.submitted.localeCompare(b.submitted) || a.title.localeCompare(b.title); });
+  return {
+    slug, apps,
+    title: r.title, blurb: r.blurb,
+    budget: typeof r.budget === 'number' ? r.budget : null,
+    decision: str(r.decision), noindex: r.noindex === true,
+  };
+}
+
+/* ---------- pieces ---------- */
+function statusPill(app) {
+  if (!app.status) return '';
+  const key = app.status.toLowerCase().replace(/[^a-z]+/g, '-');
+  return '<span class="grant-status grant-status--' + esc(key) + '">' + esc(app.status) + '</span>';
+}
+
+function fact(label, value) {
+  return value ? '            <div><dt>' + esc(label) + '</dt><dd>' + esc(value) + '</dd></div>\n' : '';
+}
+
+function slideHtml(app, i, total) {
+  const by = app.submitted_by + (app.role ? ' (' + app.role + ')' : '');
+  const amount = app.awarded !== null
+    ? '<p class="grant__amount">' + money(app.awarded) + ' <span>awarded of ' + money(app.amount) + ' requested</span></p>'
+    : '<p class="grant__amount">' + money(app.amount) + ' <span>requested</span></p>';
+  return '      <section class="grant-slide' + (app.image ? ' grant-slide--image' : '') + '" id="' + esc(app.slug) + '" data-slide aria-labelledby="' + esc(app.slug) + '-title">\n'
+    + '        <div class="grant">\n'
+    + (app.image ? '          <figure class="grant__media"><img src="' + esc(app.image) + '" alt="' + esc(app.image_alt) + '" loading="lazy" /></figure>\n' : '')
+    + '          <div class="grant__body">\n'
+    + '          <p class="grant__eyebrow"><span>Application ' + (i + 1) + ' of ' + total + '</span>'
+    + (app.area ? '<span aria-hidden="true">·</span><span>' + esc(app.area) + '</span>' : '') + statusPill(app) + '</p>\n'
+    + '          <h2 class="grant__title" id="' + esc(app.slug) + '-title">' + esc(app.title) + '</h2>\n'
+    + '          ' + amount + '\n'
+    + '          <p class="grant__summary">' + esc(app.summary) + '</p>\n'
+    + '          <dl class="grant__facts">\n'
+    + fact('Submitted by', by)
+    + fact('For', app.for)
+    + fact('Needed', app.timetable)
+    + fact('Submitted', app.submitted ? shortDate(app.submitted) : '')
+    + '          </dl>\n'
+    + (app.body
+      ? '          <details class="grant__full">\n'
+        + '            <summary>Read the full application</summary>\n'
+        + '            <div class="prose">\n' + renderMd(app.body, SITE) + '\n            </div>\n'
+        + '          </details>\n'
+      : '')
+    + '          </div>\n'
+    + '        </div>\n'
+    + '      </section>\n';
+}
+
+function overviewHtml(round) {
+  const requested = round.apps.reduce(function (s, a) { return s + a.amount; }, 0);
+  const awarded = round.apps.reduce(function (s, a) { return s + (a.awarded || 0); }, 0);
+  const anyAwarded = round.apps.some(function (a) { return a.awarded !== null; });
+  const stat = function (n, label) {
+    return '            <div class="grant-stat"><span class="grant-stat__n">' + n + '</span><span class="grant-stat__label">' + esc(label) + '</span></div>\n';
+  };
+  return '      <section class="grant-slide grant-slide--overview" id="overview" data-slide aria-labelledby="hero-title">\n'
+    + '        <div class="grant-overview">\n'
+    + '          <p class="grant__eyebrow"><span>' + esc(config.org.abbrev) + ' Grant Program</span></p>\n'
+    + '          <h1 id="hero-title" class="grant-overview__title">' + esc(round.title) + '</h1>\n'
+    + '          <p class="grant-overview__lede">' + esc(round.blurb) + '</p>\n'
+    + '          <div class="grant-stats">\n'
+    + stat(String(round.apps.length), round.apps.length === 1 ? 'application' : 'applications')
+    + stat(money(requested), 'requested')
+    + (anyAwarded ? stat(money(awarded), 'awarded') : '')
+    + (round.budget !== null ? stat(money(round.budget), 'budget') : '')
+    + '          </div>\n'
+    + (round.decision ? '          <p class="grant-overview__decision">' + esc(round.decision) + '</p>\n' : '')
+    + '          <ol class="grant-toc">\n'
+    + round.apps.map(function (a) {
+      return '            <li><a href="#' + esc(a.slug) + '"><span class="grant-toc__title">' + esc(a.title) + '</span>'
+        + '<span class="grant-toc__amount">' + money(a.amount) + '</span></a></li>';
+    }).join('\n')
+    + '\n          </ol>\n'
+    + '          <div class="grant-overview__actions">\n'
+    + '            <button type="button" class="btn btn--blue" data-present>Present <span aria-hidden="true">⛶</span></button>\n'
+    + '            <span class="grant-overview__hint">Arrow keys or a clicker step through applications. Esc exits.</span>\n'
+    + '          </div>\n'
+    + '        </div>\n'
+    + '      </section>\n';
+}
+
+function page(round) {
+  return head({
+    title: round.title + ' — ' + config.org.name,
+    description: round.blurb,
+    path: '/grants/' + round.slug,
+    headExtra: round.noindex ? '  <meta name="robots" content="noindex, nofollow" />\n' : '',
+  })
+    + topbar('teachers')
+    + '\n  <main id="main">\n'
+    + '    <div class="grant-deck" data-deck>\n'
+    + overviewHtml(round)
+    + round.apps.map(function (a, i) { return slideHtml(a, i, round.apps.length); }).join('')
+    + '      <div class="grant-deck__bar" aria-hidden="true">\n'
+    + '        <span data-counter></span>\n'
+    + '        <button type="button" data-exit tabindex="-1">Exit</button>\n'
+    + '      </div>\n'
+    + '    </div>\n'
+    + '  </main>\n\n'
+    + footer({ scripts: ['/grants.js'] });
+}
+
+/* ---------- build ---------- */
+if (!existsSync(CONTENT)) fail('content dir missing: ' + CONTENT);
+const rounds = readdirSync(CONTENT).filter(function (d) { return statSync(join(CONTENT, d)).isDirectory(); }).sort();
+mkdirSync(OUT, { recursive: true });
+for (const dir of rounds) {
+  const round = loadRound(dir);
+  writeFileSync(join(OUT, round.slug + '.html'), page(round));
+  console.log('build-grants: wrote grants/' + round.slug + '.html (' + round.apps.length + ' applications'
+    + (round.noindex ? ', noindex' : '') + ')');
+}
