@@ -2,14 +2,16 @@
 title: Color printing for 1st/2nd grade class
 amount: 130
 submitted_by: Nataliya Pirumova
-for: Mr. Dizon's class
+for: Mr. Dizon
 role: Teacher
 area: Grades 1/2
 submitted: 2026-11-06
 timetable: No particular date; it can be put to use when it is purchased.
 summary: Color toner for a printer Mr. Dizon was recently given, so he can print engaging, full-color learning materials for his 1st/2nd grade class all year.
-image:
-image_alt:
+image: 2026-fall/color-printing.jpg
+image_alt: Four color laser toner cartridges: black, cyan, yellow, and magenta
+image_credit: Example photo: Raimond Spekking, CC BY-SA 4.0
+image_credit_url: https://commons.wikimedia.org/wiki/File:Xerox_Phaser_6600_toner_cartridges_in_black,_yellow,_cyan,_and_magenta-7637.jpg
 ---
 ## Who benefits, and how
 
