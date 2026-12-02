@@ -32,8 +32,8 @@
      awarded: 150                           (optional; dollars awarded)
      image: 2026-fall/sink.jpg              (optional; relative to assets/grants/)
      image_alt: A portable sink…            (required when image is set)
-     image_credit: Photo by X, CC BY 2.0    (required when image is set; stock
-                                             photos are illustrations, so say so)
+     image_credit: X, CC BY 2.0             (optional; needed for CC-licensed photos.
+                                             Listed once at the page bottom, not on slides)
      image_credit_url: https://…            (optional; the source/license page)
 
    Body = the full application in markdown, behind "Read the full
@@ -82,7 +82,6 @@ function loadRound(dir) {
     if (str(d.awarded) && typeof d.awarded !== 'number') fail(name + ': "awarded" must be a number of dollars');
     const image = str(d.image);
     if (image && !str(d.image_alt)) fail(name + ': "image" needs "image_alt"');
-    if (image && !str(d.image_credit)) fail(name + ': "image" needs "image_credit" (license attribution)');
     if (/[\w.+-]+@[\w-]+\.[a-z]{2,}|\(?\d{3}\)?[\s.-]*\d{3}-\d{4}/i.test(parsed.body + JSON.stringify(d))) {
       fail(name + ': looks like it contains an email address or phone number; keep contact details out of the site');
     }
@@ -134,10 +133,7 @@ function slideHtml(app, i, total) {
   return '      <section class="grant-slide' + (app.image ? ' grant-slide--image' : '') + '" id="' + esc(app.slug) + '" data-slide aria-labelledby="' + esc(app.slug) + '-title">\n'
     + '        <div class="grant">\n'
     + (app.image
-      ? '          <figure class="grant__media"><img src="' + esc(app.image) + '" alt="' + esc(app.image_alt) + '" loading="lazy" />'
-        + '<figcaption>' + (app.image_credit_url
-          ? '<a href="' + esc(app.image_credit_url) + '" target="_blank" rel="noopener">' + esc(app.image_credit) + '</a>'
-          : esc(app.image_credit)) + '</figcaption></figure>\n'
+      ? '          <figure class="grant__media"><img src="' + esc(app.image) + '" alt="' + esc(app.image_alt) + '" loading="lazy" /></figure>\n'
       : '')
     + '          <div class="grant__body">\n'
     + '          <p class="grant__eyebrow"><span>Application ' + (i + 1) + ' of ' + total + '</span>'
@@ -195,6 +191,19 @@ function overviewHtml(round) {
     + '      </section>\n';
 }
 
+// CC-licensed photos need attribution; it lives here, off the slides.
+function creditsHtml(round) {
+  const credited = round.apps.filter(function (a) { return a.image && a.image_credit; });
+  if (!credited.length) return '';
+  return '    <p class="grant-credits wrap">Example photos: '
+    + credited.map(function (a) {
+      const c = esc(a.title) + ', ' + (a.image_credit_url
+        ? '<a href="' + esc(a.image_credit_url) + '" target="_blank" rel="noopener">' + esc(a.image_credit) + '</a>'
+        : esc(a.image_credit));
+      return c;
+    }).join('; ') + '.</p>\n';
+}
+
 function page(round) {
   return head({
     title: round.title + ' — ' + config.org.name,
@@ -212,6 +221,7 @@ function page(round) {
     + '        <button type="button" data-exit tabindex="-1">Exit</button>\n'
     + '      </div>\n'
     + '    </div>\n'
+    + creditsHtml(round)
     + '  </main>\n\n'
     + footer({ scripts: ['/grants.js'] });
 }

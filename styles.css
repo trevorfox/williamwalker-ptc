@@ -1166,8 +1166,8 @@ html.hc .post-filters .tag-chip.is-active { background: #003a8c; color: #fff; }
 .grant-slide--image .grant { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.25rem, 3vw, 2.5rem); align-items: start; }
 .grant__media { margin: 0; }
 .grant__media img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); background: var(--blue-tint); }
-.grant__media figcaption { font-size: 0.72em; color: var(--ink-soft); margin-top: 0.4em; line-height: 1.3; }
-.grant__media figcaption a { color: inherit; }
+.grant-credits { font-size: 0.78rem; color: var(--ink-soft); padding-block: 1rem 2rem; margin: 0 auto; }
+.grant-credits a { color: inherit; }
 
 .grant__eyebrow {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.35em 0.6em;

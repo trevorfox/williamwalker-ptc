@@ -10,7 +10,7 @@ timetable: As soon as possible.
 summary: Five Bluetooth keyboards for K-2 iPads, so younger students can practice real typing before state testing begins in 3rd grade.
 image: 2026-fall/bluetooth-keyboards.jpg
 image_alt: A slim Bluetooth keyboard made for an iPad
-image_credit: Example photo: bfishadow, CC BY 2.0
+image_credit: bfishadow, CC BY 2.0
 image_credit_url: https://commons.wikimedia.org/wiki/File:Logitech_Ultrathin_Keyboard_Cover_for_iPad_Mini_(16372249375).jpg
 ---
 ## Who benefits, and how

@@ -9,7 +9,7 @@ timetable: Not urgent. Whenever funding is available.
 summary: A replacement autoharp for ISC music classes, after the 1960s one broke, plus a professional tuning lever so the school piano can stay in tune between tunings.
 image: 2026-fall/instrument-upkeep.jpg
 image_alt: An autoharp with its chord bars, resting in an open case
-image_credit: Example photo: David Hilowitz, CC BY 2.0
+image_credit: David Hilowitz, CC BY 2.0
 image_credit_url: https://commons.wikimedia.org/wiki/File:Oscar_Schmidt_Autoharp_(2013-06-09_12.46.31_by_David_Hilowitz).jpg
 ---
 ## Who benefits, and how

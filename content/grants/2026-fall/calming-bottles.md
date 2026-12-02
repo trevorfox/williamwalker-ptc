@@ -8,9 +8,7 @@ submitted: 2026-11-16
 timetable: Materials ready when school returns from Thanksgiving break.
 summary: A science project with a social-emotional twist. 3rd graders build their own calming bottles and learn to use them to slow down, breathe, and reset.
 image: 2026-fall/calming-bottles.jpg
-image_alt: A homemade discovery bottle of green water with bubbles on top
-image_credit: Example photo: jfeuchter, CC BY 2.0
-image_credit_url: https://www.flickr.com/photos/76614238@N00/11202359676
+image_alt: A child holding a homemade calming bottle filled with blue water and glitter
 ---
 ## Who benefits, and how
 
