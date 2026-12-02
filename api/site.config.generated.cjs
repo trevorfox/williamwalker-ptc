@@ -188,6 +188,11 @@ module.exports = {
           "href": "/minutes"
         },
         {
+          "key": "grants",
+          "label": "Grants",
+          "href": "/grants"
+        },
+        {
           "key": "contacts",
           "label": "Board & contacts",
           "href": "https://docs.google.com/document/d/e/2PACX-1vQ-pL1jFdwij8OOCOEfG4BH_KVyPQ3SDUVQcY4d4Eiat-AR-k8HklbKeQXCJslUfjPuXLG8_ZjuMeQH/pub",
@@ -251,6 +256,10 @@ module.exports = {
       {
         "label": "Meeting minutes",
         "href": "/minutes"
+      },
+      {
+        "label": "Grants",
+        "href": "/grants"
       },
       {
         "label": "Connect",

@@ -4,6 +4,9 @@
 
    Usage:  node scripts/build-grants.mjs
 
+   Writes grants/index.html (every round, newest first; intro copy from
+   content/grants/index.md) and one grants/<round>.html per round folder.
+
    One folder per grant round (e.g. content/grants/2026-fall/). Each round
    page shows every application as one self-contained "slide": readable as a
    stack of cards on a phone, and steppable one at a time in Present mode
@@ -211,8 +214,9 @@ function page(round) {
     path: '/grants/' + round.slug,
     headExtra: round.noindex ? '  <meta name="robots" content="noindex, nofollow" />\n' : '',
   })
-    + topbar('teachers')
+    + topbar('grants')
     + '\n  <main id="main">\n'
+    + '    <p class="wrap grant-back"><a href="/grants"><span aria-hidden="true">←</span> All grant rounds</a></p>\n'
     + '    <div class="grant-deck" data-deck>\n'
     + overviewHtml(round)
     + round.apps.map(function (a, i) { return slideHtml(a, i, round.apps.length); }).join('')
@@ -226,13 +230,65 @@ function page(round) {
     + footer({ scripts: ['/grants.js'] });
 }
 
+/* ---------- index ---------- */
+function roundCard(round) {
+  const requested = round.apps.reduce(function (t, a) { return t + a.amount; }, 0);
+  const awarded = round.apps.filter(function (a) { return a.awarded !== null; });
+  const status = awarded.length
+    ? money(awarded.reduce(function (t, a) { return t + a.awarded; }, 0)) + ' awarded to ' + awarded.length + ' of ' + round.apps.length + ' projects'
+    : round.decision;
+  return '          <article class="program-card program-card--link"><a class="program-card__link" href="/grants/' + esc(round.slug) + '">'
+    + '<div class="program-card__body"><h3>' + esc(round.title) + '</h3>'
+    + '<p><strong>' + round.apps.length + ' applications · ' + money(requested) + ' requested</strong></p>'
+    + (status ? '<p>' + esc(status) + '</p>' : '')
+    + '<span class="program-card__more">See the applications <span aria-hidden="true">→</span></span>'
+    + '</div></a></article>';
+}
+
+function indexPage(rounds) {
+  const file = join(CONTENT, 'index.md');
+  if (!existsSync(file)) fail('missing content/grants/index.md');
+  const idx = parseFrontmatter(readFileSync(file, 'utf8'), 'index.md', fail);
+  return head({ title: idx.data.title + ' — ' + config.org.name, description: idx.data.blurb, path: '/grants' })
+    + topbar('grants')
+    + '\n  <main id="main">\n'
+    + '    <section class="block block--white" aria-labelledby="grants-title">\n'
+    + '      <div class="wrap">\n'
+    + '        <p class="kicker kicker--blue">' + esc(config.org.abbrev) + ' Grant Program</p>\n'
+    + '        <h1 id="grants-title" class="section-title">' + esc(idx.data.title) + '</h1>\n'
+    + '        <p class="lead">' + esc(idx.data.blurb) + '</p>\n'
+    + '        <div class="prose">\n' + renderMd(idx.body, SITE) + '\n        </div>\n'
+    + '        <p class="jump-links">'
+    + '<a href="' + esc(config.links.grantForm) + '" target="_blank" rel="noopener">Apply for a grant <span aria-hidden="true">↗</span></a>'
+    + '<a href="/teachers#grants">How grants work</a></p>\n'
+    + '      </div>\n'
+    + '    </section>\n\n'
+    + '    <section class="block block--white grant-rounds" aria-labelledby="rounds-title">\n'
+    + '      <div class="wrap">\n'
+    + '        <h2 id="rounds-title" class="section-title">Grant rounds</h2>\n'
+    + '        <div class="program-cards">\n'
+    + rounds.map(roundCard).join('\n')
+    + '\n        </div>\n'
+    + '      </div>\n'
+    + '    </section>\n'
+    + '  </main>\n\n'
+    + footer();
+}
+
 /* ---------- build ---------- */
 if (!existsSync(CONTENT)) fail('content dir missing: ' + CONTENT);
 const rounds = readdirSync(CONTENT).filter(function (d) { return statSync(join(CONTENT, d)).isDirectory(); }).sort();
 mkdirSync(OUT, { recursive: true });
+const loaded = [];
 for (const dir of rounds) {
   const round = loadRound(dir);
+  loaded.push(round);
   writeFileSync(join(OUT, round.slug + '.html'), page(round));
   console.log('build-grants: wrote grants/' + round.slug + '.html (' + round.apps.length + ' applications'
     + (round.noindex ? ', noindex' : '') + ')');
 }
+// Newest round first. Name folders <year>-<season>; a school year runs fall
+// 2026 then spring 2027, so the year alone orders them.
+loaded.sort(function (a, b) { return b.slug.localeCompare(a.slug); });
+writeFileSync(join(OUT, 'index.html'), indexPage(loaded));
+console.log('build-grants: wrote grants/index.html (' + loaded.length + ' round' + (loaded.length === 1 ? '' : 's') + ')');

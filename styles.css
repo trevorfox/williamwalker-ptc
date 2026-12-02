@@ -1286,3 +1286,8 @@ html.presenting .grant-deck__bar button {
   .grant, .grant-overview { box-shadow: none; }
   .grant-overview__actions, .grant-deck__bar { display: none; }
 }
+
+.grant-back { padding-top: 1.2rem; margin: 0 auto; font-weight: 700; }
+.grant-back a { text-decoration: none; }
+.grant-rounds { padding-top: 0; }
+html.presenting .grant-back { display: none; }
