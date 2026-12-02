@@ -156,7 +156,7 @@ const SPONSORS_RE = /^[ \t]*<!--\s*sponsors\s+program="([a-z0-9-]+)"\s*-->[ \t]*
 function expandSponsors(body, rel) {
   return body.replace(SPONSORS_RE, function (_, slug) {
     const p = loadProgramSponsors(slug, rel, fail);
-    return sponsorsHtml(slug, p.sponsors, 'Our ' + p.title + ' sponsors.');
+    return sponsorsHtml(slug, p.sponsors, 'Our ' + (p.season ? p.season + ' ' : '') + p.title + ' sponsors.');
   });
 }
 

@@ -74,7 +74,7 @@ check('unknown sponsors program is a build error', throws(() => loadProgramSpons
 check('sponsor grid takes a custom title', sponsorsHtml('walkerthon', wt.sponsors, 'Our Walkerthon sponsors.').includes('>Our Walkerthon sponsors.</h2>'));
 check('own_page_only sponsors are left out of embeds', !wt.sponsors.some((s) => s.own_page_only));
 const fundraising = readFileSync('fundraising.html', 'utf8');
-check('fundraising page shows the Walkerthon sponsors', fundraising.includes('>Our Walkerthon sponsors.</h2>') && fundraising.includes('alt="Fine Counsel"'));
+check('fundraising page shows the Walkerthon sponsors', />Our (\d{4}–\d{2} )?Walkerthon sponsors\.<\/h2>/.test(fundraising) && fundraising.includes('alt="Fine Counsel"'));
 
 /* ---------- home page programs list ---------- */
 

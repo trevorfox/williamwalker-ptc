@@ -1131,6 +1131,14 @@ html.hc .post-filters .tag-chip.is-active { background: #003a8c; color: #fff; }
 }
 .idbox__copy:hover { background: var(--blue); color: #fff; }
 .idbox__copy[hidden] { display: none; }
+.jump-links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.4rem; }
+.jump-links a {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.55rem 1rem; border-radius: 999px; border: 1.5px solid var(--blue);
+  color: var(--blue-deep); font-weight: 700; text-decoration: none; background: var(--white);
+}
+.jump-links a:hover { background: var(--blue-tint); }
+#match, #earn { scroll-margin-top: 140px; }
 .idbox__more { font-size: 0.8rem; font-weight: 700; color: var(--blue-deep); }
 
 /* The topbar is sticky, so board links need the same offset the supplies
