@@ -21,3 +21,5 @@ This year we have had multiple days where all of the classroom nurses are sick a
 ## Anything else
 
 The nurse's have been requesting a sink for their nurse's station for several years without luck. We would greatly appreciate getting this grant to help resolve all of these complex issues in a school that supports medically fragile and complex students. Thank you.
+
+**Update (Dec 4):** The principal is working with Maintenance to make sure the sink model under consideration meets district safety requirements.
