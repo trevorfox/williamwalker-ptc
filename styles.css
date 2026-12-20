@@ -1187,7 +1187,7 @@ html.hc .post-filters .tag-chip.is-active { background: #003a8c; color: #fff; }
   padding: 0.2em 0.7em; border-radius: 999px;
   background: var(--slate-tint); color: var(--ink-soft); border: 1px solid var(--line);
 }
-.grant-status--funded, .grant-status--partially-funded { background: var(--green-tint); color: var(--green-dark); border-color: #bfe5cf; }
+.grant-status--funded, .grant-status--partially-funded, .grant-status--funded-by-donation { background: var(--green-tint); color: var(--green-dark); border-color: #bfe5cf; }
 
 .grant__title { font-size: clamp(1.6rem, 4.2vw, 2.6rem); color: var(--blue-dark); font-weight: 900; }
 .grant__amount { font-size: clamp(1.9rem, 5vw, 3rem); font-weight: 900; color: var(--green-deep); line-height: 1; margin: 0.35em 0 0.5em; }
